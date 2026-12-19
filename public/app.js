@@ -362,29 +362,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   refreshJobsBtn.addEventListener('click', loadRecentJobs);
 
-  // Theme Switching
-  const themeBtns = document.querySelectorAll('.theme-btn');
-  function setTheme(themeName) {
-    document.documentElement.setAttribute('data-theme', themeName);
-    localStorage.setItem('certiflow_theme', themeName);
-    themeBtns.forEach(b => {
-      if (b.getAttribute('data-theme') === themeName) {
-        b.classList.add('active');
-      } else {
-        b.classList.remove('active');
-      }
-    });
-  }
-
-  themeBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const theme = btn.getAttribute('data-theme');
-      setTheme(theme);
-    });
-  });
-
-  const savedTheme = localStorage.getItem('certiflow_theme') || 'emerald';
-  setTheme(savedTheme);
+  // Remove any previously saved non-Mint theme preference
+  try {
+    localStorage.removeItem('certiflow_theme');
+  } catch {}
 
   // Initialize
   checkEngineHealth();

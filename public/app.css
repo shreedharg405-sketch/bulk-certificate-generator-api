@@ -1,5 +1,4 @@
-:root,
-[data-theme="emerald"] {
+:root {
   --bg-primary: #05120e;
   --bg-secondary: #0a1f18;
   --bg-card: rgba(9, 29, 23, 0.82);
@@ -32,81 +31,6 @@
   --shadow-glow: 0 0 30px rgba(0, 245, 160, 0.25);
   --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-}
-
-[data-theme="cyberpunk"] {
-  --bg-primary: #0e071e;
-  --bg-secondary: #170c2f;
-  --bg-card: rgba(24, 12, 48, 0.82);
-  --bg-card-hover: rgba(36, 18, 72, 0.92);
-  --border-color: rgba(236, 72, 153, 0.18);
-  --border-highlight: rgba(168, 85, 247, 0.45);
-  --text-main: #fdf4ff;
-  --text-muted: #d8b4fe;
-  --text-dim: #c084fc;
-  --accent-primary: #ec4899;
-  --accent-secondary: #a855f7;
-  --accent-glow: rgba(236, 72, 153, 0.35);
-  --accent-cyan: #38bdf8;
-  --accent-indigo: #a855f7;
-  --gradient-brand: linear-gradient(135deg, #ec4899, #a855f7);
-  --gradient-text: linear-gradient(135deg, #f472b6, #c084fc, #38bdf8);
-  --gradient-btn: linear-gradient(135deg, #ec4899, #9333ea);
-  --gradient-btn-hover: linear-gradient(135deg, #db2777, #7e22ce);
-  --orb-1: radial-gradient(circle, #ec4899, #be185d);
-  --orb-2: radial-gradient(circle, #a855f7, #6b21a8);
-  --orb-3: radial-gradient(circle, #38bdf8, #0284c7);
-  --shadow-glow: 0 0 30px rgba(236, 72, 153, 0.25);
-}
-
-[data-theme="amber"] {
-  --bg-primary: #120d06;
-  --bg-secondary: #1d150b;
-  --bg-card: rgba(30, 21, 10, 0.82);
-  --bg-card-hover: rgba(44, 31, 14, 0.92);
-  --border-color: rgba(245, 158, 11, 0.18);
-  --border-highlight: rgba(245, 158, 11, 0.45);
-  --text-main: #fffbeb;
-  --text-muted: #fde68a;
-  --text-dim: #fcd34d;
-  --accent-primary: #f59e0b;
-  --accent-secondary: #f97316;
-  --accent-glow: rgba(245, 158, 11, 0.35);
-  --accent-cyan: #fbbf24;
-  --accent-indigo: #f59e0b;
-  --gradient-brand: linear-gradient(135deg, #f59e0b, #f97316);
-  --gradient-text: linear-gradient(135deg, #fbbf24, #f97316, #f43f5e);
-  --gradient-btn: linear-gradient(135deg, #f59e0b, #ea580c);
-  --gradient-btn-hover: linear-gradient(135deg, #d97706, #c2410c);
-  --orb-1: radial-gradient(circle, #f59e0b, #b45309);
-  --orb-2: radial-gradient(circle, #f97316, #c2410c);
-  --orb-3: radial-gradient(circle, #ef4444, #991b1b);
-  --shadow-glow: 0 0 30px rgba(245, 158, 11, 0.25);
-}
-
-[data-theme="sapphire"] {
-  --bg-primary: #070d18;
-  --bg-secondary: #0d172b;
-  --bg-card: rgba(13, 23, 43, 0.82);
-  --bg-card-hover: rgba(20, 36, 66, 0.92);
-  --border-color: rgba(56, 189, 248, 0.15);
-  --border-highlight: rgba(56, 189, 248, 0.4);
-  --text-main: #f0f9ff;
-  --text-muted: #bae6fd;
-  --text-dim: #7dd3fc;
-  --accent-primary: #38bdf8;
-  --accent-secondary: #6366f1;
-  --accent-glow: rgba(56, 189, 248, 0.35);
-  --accent-cyan: #06b6d4;
-  --accent-indigo: #38bdf8;
-  --gradient-brand: linear-gradient(135deg, #38bdf8, #6366f1);
-  --gradient-text: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
-  --gradient-btn: linear-gradient(135deg, #38bdf8, #2563eb);
-  --gradient-btn-hover: linear-gradient(135deg, #0284c7, #1d4ed8);
-  --orb-1: radial-gradient(circle, #38bdf8, #0284c7);
-  --orb-2: radial-gradient(circle, #6366f1, #4338ca);
-  --orb-3: radial-gradient(circle, #06b6d4, #0e7490);
-  --shadow-glow: 0 0 30px rgba(56, 189, 248, 0.25);
 }
 
 * {
@@ -172,16 +96,6 @@ body {
   padding: 14px 0;
 }
 
-[data-theme="cyberpunk"] .navbar {
-  background: rgba(14, 7, 30, 0.85);
-}
-[data-theme="amber"] .navbar {
-  background: rgba(18, 13, 6, 0.85);
-}
-[data-theme="sapphire"] .navbar {
-  background: rgba(7, 13, 24, 0.85);
-}
-
 .nav-container {
   max-width: 1280px;
   margin: 0 auto;
@@ -209,16 +123,6 @@ body {
   box-shadow: 0 4px 14px var(--accent-glow);
 }
 
-[data-theme="cyberpunk"] .brand-logo {
-  color: #fff;
-}
-[data-theme="amber"] .brand-logo {
-  color: #120d06;
-}
-[data-theme="sapphire"] .brand-logo {
-  color: #fff;
-}
-
 .brand-title {
   font-size: 20px;
   font-weight: 700;
@@ -244,50 +148,6 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-}
-
-/* Theme Picker */
-.theme-picker {
-  display: flex;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-color);
-  border-radius: 9999px;
-  padding: 3px;
-  gap: 2px;
-}
-
-.theme-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.theme-btn:hover {
-  color: var(--text-main);
-}
-
-.theme-btn.active {
-  background: var(--accent-primary);
-  color: #06110d;
-  box-shadow: 0 0 12px var(--accent-glow);
-}
-
-[data-theme="cyberpunk"] .theme-btn.active {
-  color: #fff;
-}
-[data-theme="amber"] .theme-btn.active {
-  color: #120d06;
-}
-[data-theme="sapphire"] .theme-btn.active {
-  color: #070d18;
 }
 
 .engine-badge {
@@ -513,13 +373,6 @@ body {
   background: rgba(0, 245, 160, 0.06);
 }
 
-[data-theme="cyberpunk"] .drop-zone:hover, [data-theme="cyberpunk"] .drop-zone.dragover {
-  background: rgba(236, 72, 153, 0.08);
-}
-[data-theme="amber"] .drop-zone:hover, [data-theme="amber"] .drop-zone.dragover {
-  background: rgba(245, 158, 11, 0.08);
-}
-
 .file-input {
   position: absolute;
   inset: 0;
@@ -693,16 +546,6 @@ body {
   box-shadow: 0 4px 14px var(--accent-glow);
 }
 
-[data-theme="cyberpunk"] .btn-primary {
-  color: #fff;
-}
-[data-theme="amber"] .btn-primary {
-  color: #120d06;
-}
-[data-theme="sapphire"] .btn-primary {
-  color: #fff;
-}
-
 .btn-primary:hover {
   background: var(--gradient-btn-hover);
   transform: translateY(-1px);
@@ -750,11 +593,6 @@ body {
   border-top-color: #06110d;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
-}
-
-[data-theme="cyberpunk"] .btn-spinner, [data-theme="sapphire"] .btn-spinner {
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #fff;
 }
 
 @keyframes spin {
@@ -957,10 +795,6 @@ body {
   font-family: var(--font-mono);
   font-size: 12px;
 }
-
-[data-theme="cyberpunk"] .terminal-box { background: #070310; }
-[data-theme="amber"] .terminal-box { background: #0c0803; }
-[data-theme="sapphire"] .terminal-box { background: #03070f; }
 
 .terminal-header {
   background: rgba(255, 255, 255, 0.03);
