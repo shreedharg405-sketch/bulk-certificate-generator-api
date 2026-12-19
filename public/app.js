@@ -37,6 +37,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let activePollingInterval = null;
   let currentActiveJobId = null;
+  let lastLoggedProcessedCount = -1;
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(value) {
+    const raw = String(value ?? '').trim();
+    if (raw.startsWith('/') || raw.startsWith('http://') || raw.startsWith('https://')) {
+      return escapeHtml(raw);
+    }
+    return '#';
+  }
 
   // File drag & drop setup
   ['dragenter', 'dragover'].forEach(name => {
@@ -69,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function handleFileSelected(file) {
     fileSelectedBadge.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
     fileSelectedBadge.classList.remove('hidden');
-    fileDropText.innerHTML = `<strong>${file.name}</strong> selected. Click to change.`;
+    fileDropText.innerHTML = `<strong>${escapeHtml(file.name)}</strong> selected. Click to change.`;
   }
 
   // Check health and engine status
@@ -154,6 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Activate Monitoring
   function activateMonitoring(jobId, jobName) {
     currentActiveJobId = jobId;
+    lastLoggedProcessedCount = -1;
     noJobActiveView.classList.add('hidden');
     activeJobView.classList.remove('hidden');
     downloadContainer.classList.add('hidden');
@@ -192,7 +211,8 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (data.status === 'COMPLETED') monitorStatusBadge.classList.add('status-completed');
       else if (data.status === 'FAILED') monitorStatusBadge.classList.add('status-failed');
 
-      if (data.status === 'PROCESSING') {
+      if (data.status === 'PROCESSING' && data.processed_count !== lastLoggedProcessedCount) {
+        lastLoggedProcessedCount = data.processed_count;
         appendLog(`Progress: ${data.processed_count}/${data.total_count} certificates generated`);
       }
 
@@ -239,31 +259,31 @@ document.addEventListener('DOMContentLoaded', () => {
         verifyResultContainer.innerHTML = `
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
             <div style="font-weight: 700; color: #34d399; font-size: 16px;">✓ VERIFIED AUTHENTIC CREDENTIAL</div>
-            <span class="cert-id-code" style="font-family: monospace; background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">${data.certificate_id}</span>
+            <span class="cert-id-code" style="font-family: monospace; background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;">${escapeHtml(data.certificate_id)}</span>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
-            <div><span class="text-muted">Recipient Name:</span> <strong>${data.recipient_name}</strong></div>
-            <div><span class="text-muted">Email:</span> <strong>${data.recipient_email}</strong></div>
-            <div><span class="text-muted">Program / Course:</span> <strong>${data.course_title || 'N/A'}</strong></div>
-            <div><span class="text-muted">Grade:</span> <strong>${data.grade || 'Passed'}</strong></div>
-            <div><span class="text-muted">Organization:</span> <strong>${data.organization || 'Global Tech Academy'}</strong></div>
-            <div><span class="text-muted">Issue Date:</span> <strong>${data.issue_date}</strong></div>
+            <div><span class="text-muted">Recipient Name:</span> <strong>${escapeHtml(data.recipient_name)}</strong></div>
+            <div><span class="text-muted">Email:</span> <strong>${escapeHtml(data.recipient_email)}</strong></div>
+            <div><span class="text-muted">Program / Course:</span> <strong>${escapeHtml(data.course_title || 'N/A')}</strong></div>
+            <div><span class="text-muted">Grade:</span> <strong>${escapeHtml(data.grade || 'Passed')}</strong></div>
+            <div><span class="text-muted">Organization:</span> <strong>${escapeHtml(data.organization || 'Global Tech Academy')}</strong></div>
+            <div><span class="text-muted">Issue Date:</span> <strong>${escapeHtml(data.issue_date)}</strong></div>
           </div>
           <div style="margin-top: 18px; display: flex; gap: 12px;">
-            <a href="${data.document_url}" target="_blank" class="btn btn-primary btn-sm">Preview / Download Certificate Document</a>
+            <a href="${safeUrl(data.document_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Preview / Download Certificate Document</a>
           </div>
         `;
       } else {
         verifyResultContainer.className = 'verify-result verify-error';
         verifyResultContainer.innerHTML = `
           <div style="color: #f43f5e; font-weight: 700; margin-bottom: 8px;">✖ INVALID OR UNVERIFIED CREDENTIAL</div>
-          <p style="color: #cbd5e1; font-size: 13px;">No record was found in the authenticity registry matching Certificate ID <code>${certId}</code>.</p>
+          <p style="color: #cbd5e1; font-size: 13px;">No record was found in the authenticity registry matching Certificate ID <code>${escapeHtml(certId)}</code>.</p>
         `;
       }
     } catch (err) {
       verifyResultContainer.classList.remove('hidden');
       verifyResultContainer.className = 'verify-result verify-error';
-      verifyResultContainer.innerHTML = `<div style="color: #f43f5e;">Verification lookup failed: ${err.message}</div>`;
+      verifyResultContainer.innerHTML = `<div style="color: #f43f5e;">Verification lookup failed: ${escapeHtml(err.message)}</div>`;
     } finally {
       verifyBtn.disabled = false;
       verifyBtn.textContent = 'Verify Authenticity';
@@ -290,32 +310,33 @@ document.addEventListener('DOMContentLoaded', () => {
         const tr = document.createElement('tr');
         const badgeClass = job.status === 'COMPLETED' ? 'status-completed' : (job.status === 'PROCESSING' ? 'status-processing' : (job.status === 'FAILED' ? 'status-failed' : 'status-queued'));
         const dateStr = new Date(job.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const safeJobId = escapeHtml(job.id);
+        const safeJobName = escapeHtml(job.job_name);
+        const downloadHref = `/api/v1/certificates/jobs/${encodeURIComponent(job.id)}/download`;
 
         tr.innerHTML = `
-          <td><code style="color: #38bdf8;">${job.id}</code></td>
-          <td><strong>${job.job_name}</strong></td>
-          <td><span class="status-badge ${badgeClass}">${job.status}</span></td>
-          <td>${job.processed_count}/${job.total_count} (${job.progress_percentage}%)</td>
-          <td>${dateStr}</td>
+          <td><code style="color: #38bdf8;">${safeJobId}</code></td>
+          <td><strong>${safeJobName}</strong></td>
+          <td><span class="status-badge ${badgeClass}">${escapeHtml(job.status)}</span></td>
+          <td>${Number(job.processed_count)}/${Number(job.total_count)} (${Number(job.progress_percentage)}%)</td>
+          <td>${escapeHtml(dateStr)}</td>
           <td>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-sm btn-outline select-job-btn" data-id="${job.id}" data-name="${job.job_name}">Monitor</button>
-              ${job.status === 'COMPLETED' ? `<a href="/api/v1/certificates/jobs/${job.id}/download" class="btn btn-sm btn-success" download>ZIP</a>` : ''}
+            <div style="display: flex; gap: 8px;" class="actions-cell">
+              <button class="btn btn-sm btn-outline select-job-btn">Monitor</button>
+              ${job.status === 'COMPLETED' ? `<a href="${downloadHref}" class="btn btn-sm btn-success" download>ZIP</a>` : ''}
             </div>
           </td>
         `;
 
-        recentJobsTableBody.appendChild(tr);
-      });
+        const monitorBtn = tr.querySelector('.select-job-btn');
+        if (monitorBtn) {
+          monitorBtn.addEventListener('click', () => {
+            activateMonitoring(job.id, job.job_name);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
 
-      // Attach monitor listeners
-      document.querySelectorAll('.select-job-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-id');
-          const name = btn.getAttribute('data-name');
-          activateMonitoring(id, name);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
+        recentJobsTableBody.appendChild(tr);
       });
     } catch (err) {
       console.error('Failed to load recent jobs:', err);
@@ -323,6 +344,30 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   refreshJobsBtn.addEventListener('click', loadRecentJobs);
+
+  // Theme Switching
+  const themeBtns = document.querySelectorAll('.theme-btn');
+  function setTheme(themeName) {
+    document.documentElement.setAttribute('data-theme', themeName);
+    localStorage.setItem('certiflow_theme', themeName);
+    themeBtns.forEach(b => {
+      if (b.getAttribute('data-theme') === themeName) {
+        b.classList.add('active');
+      } else {
+        b.classList.remove('active');
+      }
+    });
+  }
+
+  themeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = btn.getAttribute('data-theme');
+      setTheme(theme);
+    });
+  });
+
+  const savedTheme = localStorage.getItem('certiflow_theme') || 'emerald';
+  setTheme(savedTheme);
 
   // Initialize
   checkEngineHealth();

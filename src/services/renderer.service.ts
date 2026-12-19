@@ -174,10 +174,10 @@ export class CertificateRendererService {
       const browser = await this.getBrowser();
       page = await browser.newPage();
 
-      // Configure viewport for A4 Landscape (1123 x 794 standard 96dpi or 1200 x 850)
+      // Configure viewport to match A4 Landscape at 96dpi (297mm x 210mm ≈ 1123 x 794px)
       await page.setViewport({
-        width: 1200,
-        height: 850,
+        width: 1123,
+        height: 794,
         deviceScaleFactor: 2
       });
 

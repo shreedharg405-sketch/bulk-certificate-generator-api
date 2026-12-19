@@ -26,8 +26,8 @@ export async function processQueueChunk(payload: QueueChunkPayload): Promise<{
   let chunkProcessed = 0;
   let chunkFailed = 0;
 
-  // Process items in the chunk using micro-concurrency
-  const concurrency = Math.min(config.maxConcurrency, 5);
+  // Process items in the chunk using configured micro-concurrency
+  const concurrency = Math.max(1, config.maxConcurrency);
   const queue = [...records];
   const templateHtml = job.template_html;
   const outputFormat = job.output_format;

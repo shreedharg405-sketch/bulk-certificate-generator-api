@@ -218,7 +218,7 @@ export const CertificateRepository = {
 
   findByCertId(certId: string): CertificateRecord | null {
     const db = getDatabase();
-    const stmt = db.prepare('SELECT * FROM certificates WHERE certificate_id = ?');
+    const stmt = db.prepare('SELECT * FROM certificates WHERE certificate_id = ? ORDER BY created_at DESC LIMIT 1');
     const row = stmt.get(certId) as any;
     if (!row) return null;
     return {
