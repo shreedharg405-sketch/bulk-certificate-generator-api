@@ -1,6 +1,18 @@
+# Stage 1: Build TypeScript with devDependencies
+FROM node:22-slim AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build
+
+# Stage 2: Production runtime with Chromium for Puppeteer
 FROM node:22-slim
 
-# Install Chromium and required fonts for Puppeteer
 RUN apt-get update && apt-get install -y \
     chromium \
     fonts-ipafont-gothic \
@@ -21,8 +33,12 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 
-COPY . .
-RUN npx tsc
+COPY --from=builder /app/dist ./dist
+COPY src/templates ./src/templates
+COPY public ./public
+COPY sample_recipients.csv ./sample_recipients.csv
+
+RUN mkdir -p storage/certificates storage/zips storage/uploads
 
 EXPOSE 3000
 

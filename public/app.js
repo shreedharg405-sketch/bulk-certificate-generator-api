@@ -39,6 +39,12 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentActiveJobId = null;
   let lastLoggedProcessedCount = -1;
 
+  const API_BASE = String(window.CERTIFLOW_CONFIG?.API_BASE_URL || '').trim().replace(/\/+$/, '');
+
+  function apiUrl(path) {
+    return `${API_BASE}${path}`;
+  }
+
   function escapeHtml(value) {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -50,10 +56,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function safeUrl(value) {
     const raw = String(value ?? '').trim();
-    if (raw.startsWith('/') || raw.startsWith('http://') || raw.startsWith('https://')) {
+    if (raw.startsWith('/')) {
+      return escapeHtml(apiUrl(raw));
+    }
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
       return escapeHtml(raw);
     }
     return '#';
+  }
+
+  if (API_BASE) {
+    document.querySelectorAll('a[href="/api-docs"], a[href="/health"], a[href="/api/v1/certificates/jobs"]').forEach(link => {
+      link.setAttribute('href', apiUrl(link.getAttribute('href')));
+      link.setAttribute('target', '_blank');
+      link.setAttribute('rel', 'noopener noreferrer');
+    });
   }
 
   // File drag & drop setup
@@ -93,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Check health and engine status
   async function checkEngineHealth() {
     try {
-      const res = await fetch('/health');
+      const res = await fetch(apiUrl('/health'));
       if (res.ok) {
         const data = await res.json();
         const queueType = data.queue?.type || 'Active';
@@ -145,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
     submitBtnText.textContent = 'Ingesting & Enqueueing...';
 
     try {
-      const res = await fetch('/api/v1/certificates/jobs', {
+      const res = await fetch(apiUrl('/api/v1/certificates/jobs'), {
         method: 'POST',
         body: formData
       });
@@ -192,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Poll Job Progress
   async function pollJobProgress(jobId) {
     try {
-      const res = await fetch(`/api/v1/certificates/jobs/${jobId}`);
+      const res = await fetch(apiUrl(`/api/v1/certificates/jobs/${jobId}`));
       if (!res.ok) return;
 
       const data = await res.json();
@@ -222,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
         appendLog(`✓ Job ${jobId} finished! All certificates generated and packaged.`, 'success');
 
         downloadContainer.classList.remove('hidden');
-        downloadZipLink.href = `/api/v1/certificates/jobs/${jobId}/download`;
+        downloadZipLink.href = apiUrl(`/api/v1/certificates/jobs/${encodeURIComponent(jobId)}/download`);
         loadRecentJobs();
       } else if (data.status === 'FAILED') {
         clearInterval(activePollingInterval);
@@ -247,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
     verifyBtn.textContent = 'Verifying...';
 
     try {
-      const res = await fetch(`/api/v1/certificates/verify/${encodeURIComponent(certId)}`, {
+      const res = await fetch(apiUrl(`/api/v1/certificates/verify/${encodeURIComponent(certId)}`), {
         headers: { 'Accept': 'application/json' }
       });
       const data = await res.json();
@@ -293,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Load Recent Jobs
   async function loadRecentJobs() {
     try {
-      const res = await fetch('/api/v1/certificates/jobs');
+      const res = await fetch(apiUrl('/api/v1/certificates/jobs'));
       if (!res.ok) return;
 
       const data = await res.json();
@@ -312,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const dateStr = new Date(job.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const safeJobId = escapeHtml(job.id);
         const safeJobName = escapeHtml(job.job_name);
-        const downloadHref = `/api/v1/certificates/jobs/${encodeURIComponent(job.id)}/download`;
+        const downloadHref = escapeHtml(apiUrl(`/api/v1/certificates/jobs/${encodeURIComponent(job.id)}/download`));
 
         tr.innerHTML = `
           <td><code style="color: #38bdf8;">${safeJobId}</code></td>
